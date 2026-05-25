@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>股票工具箱</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#3b82f6">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 600px; margin: 0 auto; }
+        .header { text-align: center; color: white; margin-bottom: 20px; }
+        .header h1 { font-size: 28px; margin-bottom: 5px; }
+        
+        .disclaimer {
+            background: #fef3c7;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .disclaimer-title { font-weight: 600; color: #92400e; margin-bottom: 8px; font-size: 14px; }
+        .disclaimer-content { font-size: 12px; color: #a16207; line-height: 1.6; }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .nav-item {
+            background: white;
+            border-radius: 12px;
+            padding: 16px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .nav-item:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
+        .nav-item.active { background: #3b82f6; color: white; }
+        .nav-icon { font-size: 28px; margin-bottom: 8px; }
+        .nav-label { font-size: 12px; font-weight: 500; }
+        
+        .section { display: none; }
+        .section.active { display: block; }
+        .section-title { font-size: 18px; font-weight: 600; color: #333; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        
+        .form-group { margin-bottom: 16px; }
+        .form-label { font-size: 14px; color: #666; margin-bottom: 8px; display: block; }
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus { outline: none; border-color: #3b82f6; }
+        
+        .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: #3b82f6; color: white; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-secondary { background: #e5e7eb; color: #666; margin-top: 10px; }
+        
+        .result-box {
+            background: #f0f9ff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        .result-title { font-size: 14px; color: #666; margin-bottom: 8px; }
+        .result-value { font-size: 28px; font-weight: 700; color: #1d4ed8; }
+        .result-small { font-size: 14px; color: #666; margin-top: 8px; }
+        
+        .stock-list { max-height: 300px; overflow-y: auto; }
+        .stock-item {
+            padding: 12px;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .stock-name { font-weight: 600; }
+        .stock-code { font-size: 12px; color: #999; }
+        .stock-price { font-weight: 600; font-size: 18px; }
+        .stock-change { font-size: 12px; padding: 2px 8px; border-radius: 4px; }
+        .stock-change.up { background: #fee2e2; color: #dc2626; }
+        .stock-change.down { background: #d1fae5; color: #059669; }
+        
+        .checkbox-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .checkbox-item {
+            padding: 10px;
+            background: #f3f4f6;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 14px;
+        }
+        .checkbox-item.active { background: #dbeafe; color: #1d4ed8; }
+        
+        .record-item {
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        .record-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .record-name { font-weight: 600; }
+        .record-date { font-size: 12px; color: #999; }
+        .record-detail { font-size: 13px; color: #666; }
+        .record-profit { font-weight: 600; }
+        .record-profit.positive { color: #dc2626; }
+        .record-profit.negative { color: #059669; }
+        
+        .calculator-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .calc-item {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .calc-label { font-size: 12px; color: #666; margin-bottom: 4px; }
+        .calc-value { font-size: 20px; font-weight: 700; color: #1d4ed8; }
+        
+        .btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .save-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+        .save-indicator.show { opacity: 1; }
+        
+        .range-container { margin-bottom: 16px; }
+        .range-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .range-value { color: #3b82f6; font-weight: 600; }
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e5e7eb;
+            -webkit-appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+        }
+        .range-labels { display: flex; justify-content: space-between; font-size: 11px; color: #999; margin-top: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📈 股票工具箱</h1>
+            <p>7大功能 · 投资好帮手</p>
+        </div>
+        
+        <div class="disclaimer">
+            <div class="disclaimer-title">⚠️ 免责声明</div>
+            <div class="disclaimer-content">
+                本工具仅供参考学习，不构成任何投资建议。股市有风险，投资需谨慎。请在充分了解风险后理性投资。
+            </div>
+        </div>
+        
+        <div class="nav-grid">
+            <div class="nav-item active" onclick="showSection('selector')">
+                <div class="nav-icon">🔍</div>
+                <div class="nav-label">选股器</div>
+            </div>
+            <div class="nav-item" onclick="showSection('analyzer')">
+                <div class="nav-icon">📊</div>
+                <div class="nav-label">分析</div>
+            </div>
+            <div class="nav-item" onclick="showSection('calculator')">
+                <div class="nav-icon">🧮</div>
+                <div class="nav-label">定投计算</div>
+            </div>
+            <div class="nav-item" onclick="showSection('stoploss')">
+                <div class="nav-icon">🛡️</div>
+                <div class="nav-label">止盈止损</div>
+            </div>
+            <div class="nav-item" onclick="showSection('portfolio')">
+                <div class="nav-icon">💼</div>
+                <div class="nav-label">持仓管理</div>
+            </div>
+            <div class="nav-item" onclick="showSection('record')">
+                <div class="nav-icon">📝</div>
+                <div class="nav-label">交易记录</div>
+            </div>
+            <div class="nav-item" onclick="showSection('valuation')">
+                <div class="nav-icon">💡</div>
+                <div class="nav-label">估值工具</div>
+            </div>
+        </div>
+        
+        <!-- 选股器 -->
+        <div id="selector" class="section active">
+            <div class="card">
+                <div class="section-title">🔍 智能选股器</div>
+                
+                <div class="range-container">
+                    <div class="range-header">
+                        <span class="form-label">市盈率 (PE)</span>
+                        <span class="range-value"><span id="peMinVal">0</span> ~ <span id="peMaxVal">100</span></span>
+                    </div>
+                    <input type="range" id="peMin" min="0" max="100" value="0" oninput="updateRange('pe')">
+                    <input type="range" id="peMax" min="0" max="100" value="100" oninput="updateRange('pe')">
+                    <div class="range-labels"><span>0</span><span>50</span><span>100+</span></div>
+                </div>
+                
+                <div class="range-container">
+                    <div class="range-header">
+                        <span class="form-label">市净率 (PB)</span>
+                        <span class="range-value"><span id="pbMinVal">0</span> ~ <span id="pbMaxVal">10</span></span>
+                    </div>
+                    <input type="range" id="pbMin" min="0" max="10" step="0.5" value="0" oninput="updateRange('pb')">
+                    <input type="range" id="pbMax" min="0" max="10" step="0.5" value="10" oninput="updateRange('pb')">
+                    <div class="range-labels"><span>0</span><span>5</span><span>10+</span></div>
+                </div>
+                
+                <div class="range-container">
+                    <div class="range-header">
+                        <span class="form-label">股价范围</span>
+                        <span class="range-value">¥<span id="priceMinVal">0</span> ~ ¥<span id="priceMaxVal">1000</span></span>
+                    </div>
+                    <input type="range" id="priceMin" min="0" max="1000" value="0" oninput="updateRange('price')">
+                    <input type="range" id="priceMax" min="0" max="1000" value="1000" oninput="updateRange('price')">
+                    <div class="range-labels"><span>¥0</span><span>¥500</span><span>¥1000+</span></div>
+                </div>
+                
+                <div class="form-group">
+                    <div class="form-label">行业板块</div>
+                    <div class="checkbox-grid" id="industryGrid">
+                        <div class="checkbox-item active" onclick="toggleIndustry(this)">全部</div>
+                        <div class="checkbox-item" onclick="toggleIndustry(this)">科技</div>
+                        <div class="checkbox-item" onclick="toggleIndustry(this)">金融</div>
+                        <div class="checkbox-item" onclick="toggleIndustry(this)">消费</div>
+                        <div class="checkbox-item" onclick="toggleIndustry(this)">医药</div>
+                        <div class="checkbox-item" onclick="toggleIndustry(this)">新能源</div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="runSelector()">🔍 开始筛选</button>
+            </div>
+            
+            <div class="card">
+                <div class="section-title">📋 筛选结果 <span id="selectorCount" style="font-size:14px;color:#999;font-weight:normal;">(0只)</span></div>
+                <div class="stock-list" id="selectorResults">
+                    <div style="text-align:center;padding:40px;color:#999;">点击上方按钮开始筛选</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 基本面分析 -->
+        <div id="analyzer" class="section">
+            <div class="card">
+                <div class="section-title">📊 基本面分析</div>
+                <div class="form-group">
+                    <div class="form-label">股票代码</div>
+                    <input type="text" class="form-input" id="analyzeCode" placeholder="如: 600519">
+                </div>
+                <div class="form-group">
+                    <div class="form-label">股票名称</div>
+                    <input type="text" class="form-input" id="analyzeName" placeholder="如: 贵州茅台">
+                </div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <div class="form-label">当前股价 (¥)</div>
+                        <input type="number" class="form-input" id="analyzePrice" placeholder="1680">
+                    </div>
+                    <div class="form-group">
+                        <div class="form-label">每股收益 EPS (¥)</div>
+                        <input type="number" class="form-input" id="analyzeEps" placeholder="48">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <div class="form-label">每股净资产 BVPS (¥)</div>
+                        <input type="number" class="form-input" id="analyzeBvps" placeholder="146">
+                    </div>
+                    <div class="form-group">
+                        <div class="form-label">ROE (%)</div>
+                        <input type="number" class="form-input" id="analyzeRoe" placeholder="30">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <div class="form-label">净利润增长率 (%)</div>
+                        <input type="number" class="form-input" id="analyzeGrowth" placeholder="15">
+                    </div>
+                    <div class="form-group">
+                        <div class="form-label">总市值 (亿)</div>
+                        <input type="number" class="form-input" id="analyzeCap" placeholder="2100">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="runAnalysis()">📊 开始分析</button>
+                
+                <div class="result-box" id="analysisResult" style="display:none;">
+                    <div class="result-title">综合评分</div>
+                    <div class="result-value" id="analysisScore">--</div>
+                    <div id="analysisDetails" style="margin-top:12px;font-size:13px;color:#666;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 定投计算器 -->
+        <div id="calculator" class="section">
+            <div class="card">
+                <div class="section-title">🧮 定投收益计算器</div>
+                <div class="form-group">
+                    <div class="form-label">每月定投金额 (¥)</div>
+                    <input type="number" class="form-input" id="monthlyAmount" placeholder="1000" value="1000">
+                </div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <div class="form-label">定投时长 (年)</div>
+                        <input type="number" class="form-input" id="investYears" placeholder="5" value="5">
+                    </div>
+                    <div class="form-group">
+                        <div class="form-label">预期年化收益率 (%)</div>
+                        <input type="number" class="form-input" id="expectReturn" placeholder="10" value="10">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="runDingtou()">🧮 计算</button>
+                
+                <div class="result-box" id="dingtouResult" style="display:none;">
+                    <div class="result-title">定投 <span id="dtYears">5</span> 年后总资产</div>
+                    <div class="result-value" id="dtTotal">¥0</div>
+                    <div class="result-small">总投入: ¥<span id="dtInvest">0</span> | 收益: ¥<span id="dtProfit">0</span></div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="section-title">📈 不同收益率对比</div>
+                <div class="calculator-grid" id="returnCompare"></div>
+            </div>
+        </div>
+        
+        <!-- 止盈止损 -->
+        <div id="stoploss" class="section">
+            <div class="card">
+                <div class="section-title">🛡️ 止盈止损计算器</div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <div class="form-label">买入价格 (¥)</div>
+                        <input type="number" class="form-input" id="buyPrice" placeholder="100">
+                    </div>
+                    <div class="form-group">
+                        <div class="form-label">买入数量 (股)</div>
+                        <input type="number" class="form-input" id="buyCount" placeholder="1000">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <div class="form-label">止盈比例 (%)</div>
+                        <input type="number" class="form-input" id="stopProfit" placeholder="20" value="20">
+                    </div>
+                    <div class="form-group">
+                        <div class="form-label">止损比例 (%)</div>
+                        <input type="number" class="form-input" id="stopLoss" placeholder="8" value="8">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="runStopLoss()">🧮 计算</button>
+                
+                <div class="result-box" id="stopLossResult" style="display:none;">
+                    <div class="calculator-grid">
+                        <div class="calc-item">
+                            <div class="calc-label">止盈价格</div>
+                            <div class="calc-value" id="slProfitPrice">¥0</div>
+                        </div>
+                        <div class="calc-item">
+                            <div class="calc-label">止损价格</div>
+                            <div class="calc-value" id="slLossPrice">¥0</div>
+                        </div>
+                        <div class="calc-item">
+                            <div class="calc-label">止盈盈利</div>
+                            <div class="calc-value" style="color:#dc2626;" id="slProfit">¥0</div>
+                        </div>
+                        <div class="calc-item">
+                            <div class="calc-label">止损亏损</div>
+                            <div class="calc-value" style="color:#059669;" id="slLoss">¥0</div>
+                        </div>
+                    </div>
+                    <div class="result-small" style="margin-top:12px;">风险收益比: <strong id="slRatio">--</strong></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 持仓管理 -->
+        <div id="portfolio" class="section">
+            <div class="card">
+                <div class="section-title">💼 持仓管理</div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <div class="form-label">股票代码</div>
+                        <input type="text" class="form-input" id="portfolioCode" placeholder="600519">
+                    </div>
+                    <div class="form-group">
+                        <div class="form-label">股票名称</div>
+                        <input type="text" class="form-input" id="portfolioName" placeholder="贵州茅台">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <div class="form-label">持仓成本 (¥)</div>
+                        <input type="number" class="form-input" id="portfolioCost" placeholder="1500">
+                    </div>
+                    <div class="form-group">
+                        <div class="form-label">持仓数量 (股)</div>
+                        <input type="number" class="form-input" id="portfolioCount" placeholder="100">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-label">当前股价 (¥)</div>
+                    <input type="number" class="form-input" id="portfolioPrice" placeholder="1680">
+                </div>
+                <button class="btn btn-primary" onclick="addPosition()">➕ 添加持仓</button>
+            </div>
+            
+            <div class="card">
+                <div class="section-title">📋 我的持仓 <span id="positionCount" style="font-size:14px;color:#999;font-weight:normal;">(0只)</span></div>
+                <div id="positionList">
+                    <div style="text-align:center;padding:40px;color:#999;">暂无持仓记录</div>
+                </div>
+                <div class="result-box" id="portfolioSummary" style="display:none;margin-top:16px;">
+                    <div class="result-title">总盈亏</div>
+                    <div class="result-value" id="totalProfit">¥0</div>
+                    <div class="result-small">总市值: ¥<span id="totalValue">0</span> | 总成本: ¥<span id="totalCost">0</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 交易记录 -->
+        <div id="record" class="section">
+            <div class="card">
+                <div class="section-title">📝 交易记录</div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <div class="form-label">股票代码</div>
+                        <input type="text" class="form-input" id="recordCode" placeholder="600519">
+                    </div>
+                    <div class="form-group">
+                        <div class="form-label">股票名称</div>
+                        <input type="text" class="form-input" id="recordName" placeholder="贵州茅台">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="form-label">交易类型</div>
+                    <div class="checkbox-grid">
+                        <div class="checkbox-item active" id="typeBuy" onclick="selectType('buy')">买入</div>
+                        <div class="checkbox-item" id="typeSell" onclick="selectType('sell')">卖出</div>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <div class="form-label">成交价格 (¥)</div>
+                        <input type="number" class="form-input" id="recordPrice" placeholder="100">
+                    </div>
+                    <div class="form-group">
+                        <div class="form-label">成交数量 (股)</div>
+                        <input type="number" class="form-input" id="recordCount" placeholder="100">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="addRecord()">📝 添加记录</button>
+            </div>
+            
+            <div class="card">
+                <div class="section-title">📜 历史记录 <span id="recordCountLabel" style="font-size:14px;color:#999;font-weight:normal;">(0条)</span></div>
+                <div id="recordList">
+                    <div style="text-align:center;padding:40px;color:#999;">暂无交易记录</div>
+                </div>
+                <div class="result-box" id="recordSummary" style="display:none;margin-top:16px;">
+                    <div class="result-title">累计收益</div>
+                    <div class="result-value" id="totalRecordProfit">¥0</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 估值工具 -->
+        <div id="valuation" class="section">
+            <div class="card">
+                <div class="section-title">💡 估值计算工具</div>
+                <div class="form-group">
+                    <div class="form-label">股票名称</div>
+                    <input type="text" class="form-input" id="valName" placeholder="贵州茅台">
+                </div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <div class="form-label">当前股价 (¥)</div>
+                        <input type="number" class="form-input" id="valPrice" placeholder="1680">
+                    </div>
+                    <div class="form-group">
+                        <div class="form-label">每股收益 EPS (¥)</div>
+                        <input type="number" class="form-input" id="valEps" placeholder="48">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="form-group">
+                        <div class="form-label">行业平均 PE</div>
+                        <input type="number" class="form-input" id="valIndustryPe" placeholder="25">
+                    </div>
+                    <div class="form-group">
+                        <div class="form-label">PEG (增长系数)</div>
+                        <input type="number" class="form-input" id="valPeg" placeholder="1" value="1">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="runValuation()">💡 计算估值</button>
+                
+                <div class="result-box" id="valuationResult" style="display:none;">
+                    <div class="calculator-grid">
+                        <div class="calc-item">
+                            <div class="calc-label">当前 PE</div>
+                            <div class="calc-value" id="valCurrentPe">--</div>
+                        </div>
+                        <div class="calc-item">
+                            <div class="calc-label">合理 PE</div>
+                            <div class="calc-value" id="valFairPe">--</div>
+                        </div>
+                        <div class="calc-item">
+                            <div class="calc-label">合理股价</div>
+                            <div class="calc-value" id="valFairPrice">--</div>
+                        </div>
+                        <div class="calc-item">
+                            <div class="calc-label">估值状态</div>
+                            <div class="calc-value" id="valStatus">--</div>
+                        </div>
+                    </div>
+                    <div class="result-small" style="margin-top:12px;" id="valAdvice"></div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="section-title">📚 估值说明</div>
+                <div style="font-size:13px;color:#666;line-height:1.8;">
+                    <p><strong>PE (市盈率):</strong> 股价/每股收益，PE越低越便宜</p>
+                    <p><strong>PB (市净率):</strong> 股价/每股净资产，适合金融股</p>
+                    <p><strong>ROE:</strong> 净资产收益率，>15%为优质公司</p>
+                    <p><strong>PEG:</strong> PE/增长率，<1表示可能被低估</p>
+                    <p><strong>安全边际:</strong> 实际股价低于估值20%以上为较安全</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="save-indicator" id="saveIndicator">✅ 已保存</div>
+    
+    <script>
+        let positions = JSON.parse(localStorage.getItem('stockPositions') || '[]');
+        let records = JSON.parse(localStorage.getItem('stockRecords') || '[]');
+        let tradeType = 'buy';
+        
+        const sampleStocks = [
+            { code: '600519', name: '贵州茅台', price: 1680.00, change: 2.35, pe: 35.2, pb: 11.5, marketCap: 2100, industry: '消费' },
+            { code: '000858', name: '五粮液', price: 145.60, change: 1.85, pe: 28.5, pb: 6.8, marketCap: 560, industry: '消费' },
+            { code: '600036', name: '招商银行', price: 35.80, change: 0.85, pe: 8.5, pb: 1.2, marketCap: 890, industry: '金融' },
+            { code: '601318', name: '中国平安', price: 48.20, change: -0.65, pe: 9.2, pb: 1.5, marketCap: 880, industry: '金融' },
+            { code: '300750', name: '宁德时代', price: 205.50, change: 3.85, pe: 45.2, pb: 8.5, marketCap: 950, industry: '新能源' },
+            { code: '603259', name: '药明康德', price: 85.60, change: 2.15, pe: 42.5, pb: 6.5, marketCap: 350, industry: '医药' },
+            { code: '688981', name: '中芯国际', price: 52.30, change: 4.25, pe: 65.5, pb: 5.8, marketCap: 420, industry: '科技' },
+            { code: '002415', name: '海康威视', price: 35.60, change: 2.65, pe: 28.5, pb: 5.8, marketCap: 335, industry: '科技' },
+            { code: '000333', name: '美的集团', price: 62.50, change: 1.15, pe: 15.5, pb: 3.5, marketCap: 440, industry: '消费' },
+            { code: '300760', name: '迈瑞医疗', price: 285.00, change: 1.85, pe: 48.5, pb: 12.5, marketCap: 350, industry: '医药' }
+        ];
+        
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            event.target.closest('.nav-item').classList.add('active');
+        }
+        
+        function updateRange(type) {
+            if (type === 'pe') {
+                document.getElementById('peMinVal').textContent = document.getElementById('peMin').value;
+                document.getElementById('peMaxVal').textContent = document.getElementById('peMax').value;
+            } else if (type === 'pb') {
+                document.getElementById('pbMinVal').textContent = document.getElementById('pbMin').value;
+                document.getElementById('pbMaxVal').textContent = document.getElementById('pbMax').value;
+            } else if (type === 'price') {
+                document.getElementById('priceMinVal').textContent = document.getElementById('priceMin').value;
+                document.getElementById('priceMaxVal').textContent = document.getElementById('priceMax').value;
+            }
+        }
+        
+        function toggleIndustry(el) {
+            if (el.textContent === '全部') {
+                document.querySelectorAll('#industryGrid .checkbox-item').forEach(i => i.classList.remove('active'));
+                el.classList.add('active');
+            } else {
+                document.querySelector('#industryGrid .checkbox-item').classList.remove('active');
+                el.classList.toggle('active');
+                if (!document.querySelector('#industryGrid .checkbox-item.active')) {
+                    document.querySelector('#industryGrid .checkbox-item').classList.add('active');
+                }
+            }
+        }
+        
+        function runSelector() {
+            const peMin = parseFloat(document.getElementById('peMin').value);
+            const peMax = parseFloat(document.getElementById('peMax').value);
+            const pbMin = parseFloat(document.getElementById('pbMin').value);
+            const pbMax = parseFloat(document.getElementById('pbMax').value);
+            const priceMin = parseFloat(document.getElementById('priceMin').value);
+            const priceMax = parseFloat(document.getElementById('priceMax').value);
+            const selectedIndustry = document.querySelector('#industryGrid .checkbox-item.active').textContent;
+            
+            const filtered = sampleStocks.filter(s => {
+                if (s.pe < peMin || s.pe > peMax) return false;
+                if (s.pb < pbMin || s.pb > pbMax) return false;
+                if (s.price < priceMin || s.price > priceMax) return false;
+                if (selectedIndustry !== '全部' && s.industry !== selectedIndustry) return false;
+                return true;
+            });
+            
+            document.getElementById('selectorCount').textContent = `(${filtered.length}只)`;
+            
+            if (filtered.length === 0) {
+                document.getElementById('selectorResults').innerHTML = '<div style="text-align:center;padding:40px;color:#999;">没有找到符合条件的股票</div>';
+                return;
+            }
+            
+            document.getElementById('selectorResults').innerHTML = filtered.map(s => `
+                <div class="stock-item">
+                    <div>
+                        <div class="stock-name">${s.name}</div>
+                        <div class="stock-code">${s.code} · ${s.industry}</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="stock-price">¥${s.price.toFixed(2)}</div>
+                        <span class="stock-change ${s.change >= 0 ? 'up' : 'down'}">${s.change >= 0 ? '+' : ''}${s.change.toFixed(2)}%</span>
+                    </div>
+                </div>
+            `).join('');
+            showToast('筛选完成');
+        }
+        
+        function runAnalysis() {
+            const price = parseFloat(document.getElementById('analyzePrice').value);
+            const eps = parseFloat(document.getElementById('analyzeEps').value);
+            const bvps = parseFloat(document.getElementById('analyzeBvps').value);
+            const roe = parseFloat(document.getElementById('analyzeRoe').value);
+            const growth = parseFloat(document.getElementById('analyzeGrowth').value);
+            
+            if (!price || !eps) {
+                alert('请输入股价和每股收益');
+                return;
+            }
+            
+            const pe = price / eps;
+            const pb = price / bvps;
+            
+            let score = 100;
+            if (pe > 50) score -= 30;
+            else if (pe > 30) score -= 20;
+            else if (pe > 15) score -= 10;
+            
+            if (pb > 10) score -= 20;
+            else if (pb > 5) score -= 10;
+            
+            if (roe > 20) score += 20;
+            else if (roe > 10) score += 10;
+            
+            if (growth > 20) score += 15;
+            else if (growth > 10) score += 10;
+            
+            score = Math.max(0, Math.min(100, score));
+            
+            document.getElementById('analysisScore').textContent = score + '分';
+            document.getElementById('analysisScore').style.color = score >= 70 ? '#059669' : score >= 50 ? '#f59e0b' : '#dc2626';
+            
+            document.getElementById('analysisDetails').innerHTML = `
+                <p>市盈率(PE): ${pe.toFixed(2)} ${pe <= 15 ? '✓ 低估' : pe >= 50 ? '✗ 高估' : '○ 正常'}</p>
+                <p>市净率(PB): ${pb.toFixed(2)} ${pb <= 3 ? '✓ 低估' : pb >= 8 ? '✗ 高估' : '○ 正常'}</p>
+                <p>ROE: ${roe}% ${roe >= 15 ? '✓ 优质' : '○ 一般'}</p>
+                <p>利润增长: ${growth}% ${growth >= 15 ? '✓ 高增长' : '○ 稳定'}</p>
+            `;
+            
+            document.getElementById('analysisResult').style.display = 'block';
+            showToast('分析完成');
+        }
+        
+        function runDingtou() {
+            const monthly = parseFloat(document.getElementById('monthlyAmount').value) || 1000;
+            const years = parseFloat(document.getElementById('investYears').value) || 5;
+            const rate = parseFloat(document.getElementById('expectReturn').value) || 10;
+            
+            const monthlyRate = rate / 100 / 12;
+            const months = years * 12;
+            
+            let total = 0;
+            for (let i = 0; i < months; i++) {
+                total = (total + monthly) * (1 + monthlyRate);
+            }
+            
+            const invest = monthly * months;
+            const profit = total - invest;
+            
+            document.getElementById('dtYears').textContent = years;
+            document.getElementById('dtTotal').textContent = '¥' + formatNumber(total.toFixed(0));
+            document.getElementById('dtInvest').textContent = formatNumber(invest);
+            document.getElementById('dtProfit').textContent = formatNumber(profit.toFixed(0));
+            document.getElementById('dingtouResult').style.display = 'block';
+            
+            const returns = [5, 8, 10, 12, 15];
+            document.getElementById('returnCompare').innerHTML = returns.map(r => {
+                let t = 0;
+                for (let i = 0; i < months; i++) {
+                    t = (t + monthly) * (1 + r / 100 / 12);
+                }
+                return `<div class="calc-item">
+                    <div class="calc-label">${r}%年化</div>
+                    <div class="calc-value">¥${formatNumber(t.toFixed(0))}</div>
+                </div>`;
+            }).join('');
+            
+            showToast('计算完成');
+        }
+        
+        function runStopLoss() {
+            const buyPrice = parseFloat(document.getElementById('buyPrice').value);
+            const count = parseInt(document.getElementById('buyCount').value);
+            const stopProfit = parseFloat(document.getElementById('stopProfit').value);
+            const stopLoss = parseFloat(document.getElementById('stopLoss').value);
+            
+            if (!buyPrice || !count) {
+                alert('请输入买入价格和数量');
+                return;
+            }
+            
+            const profitPrice = buyPrice * (1 + stopProfit / 100);
+            const lossPrice = buyPrice * (1 - stopLoss / 100);
+            const profitAmount = (profitPrice - buyPrice) * count;
+            const lossAmount = (buyPrice - lossPrice) * count;
+            const ratio = (profitAmount / lossAmount).toFixed(2);
+            
+            document.getElementById('slProfitPrice').textContent = '¥' + profitPrice.toFixed(2);
+            document.getElementById('slLossPrice').textContent = '¥' + lossPrice.toFixed(2);
+            document.getElementById('slProfit').textContent = '¥' + formatNumber(profitAmount.toFixed(0));
+            document.getElementById('slLoss').textContent = '¥' + formatNumber(lossAmount.toFixed(0));
+            document.getElementById('slRatio').textContent = '1:' + ratio;
+            document.getElementById('stopLossResult').style.display = 'block';
+            
+            showToast('计算完成');
+        }
+        
+        function addPosition() {
+            const code = document.getElementById('portfolioCode').value;
+            const name = document.getElementById('portfolioName').value;
+            const cost = parseFloat(document.getElementById('portfolioCost').value);
+            const count = parseInt(document.getElementById('portfolioCount').value);
+            const price = parseFloat(document.getElementById('portfolioPrice').value);
+            
+            if (!code || !name || !cost || !count || !price) {
+                alert('请填写完整信息');
+                return;
+            }
+            
+            positions.push({ code, name, cost, count, price, date: new Date().toLocaleDateString() });
+            localStorage.setItem('stockPositions', JSON.stringify(positions));
+            renderPositions();
+            clearPositionForm();
+            showToast('持仓已添加');
+        }
+        
+        function deletePosition(index) {
+            positions.splice(index, 1);
+            localStorage.setItem('stockPositions', JSON.stringify(positions));
+            renderPositions();
+        }
+        
+        function renderPositions() {
+            document.getElementById('positionCount').textContent = `(${positions.length}只)`;
+            
+            if (positions.length === 0) {
+                document.getElementById('positionList').innerHTML = '<div style="text-align:center;padding:40px;color:#999;">暂无持仓记录</div>';
+                document.getElementById('portfolioSummary').style.display = 'none';
+                return;
+            }
+            
+            let totalValue = 0, totalCost = 0;
+            
+            document.getElementById('positionList').innerHTML = positions.map((p, i) => {
+                const value = p.price * p.count;
+                const cost = p.cost * p.count;
+                const profit = value - cost;
+                totalValue += value;
+                totalCost += cost;
+                
+                return `<div class="record-item">
+                    <div class="record-header">
+                        <div>
+                            <span class="record-name">${p.name}</span>
+                            <span style="color:#999;font-size:12px;margin-left:8px;">${p.code}</span>
+                        </div>
+                        <button class="btn-delete" onclick="deletePosition(${i})">删除</button>
+                    </div>
+                    <div class="record-detail">
+                        成本: ¥${p.cost} × ${p.count}股 = ¥${formatNumber(cost)} | 
+                        市值: ¥${p.price} × ${p.count}股 = ¥${formatNumber(value)}
+                    </div>
+                    <div class="record-profit ${profit >= 0 ? 'positive' : 'negative'}" style="margin-top:8px;">
+                        ${profit >= 0 ? '+' : ''}¥${formatNumber(profit.toFixed(0))} (${((profit/cost)*100).toFixed(2)}%)
+                    </div>
+                </div>`;
+            }).join('');
+            
+            const totalProfit = totalValue - totalCost;
+            document.getElementById('totalValue').textContent = formatNumber(totalValue);
+            document.getElementById('totalCost').textContent = formatNumber(totalCost);
+            document.getElementById('totalProfit').textContent = (totalProfit >= 0 ? '+' : '') + '¥' + formatNumber(totalProfit.toFixed(0));
+            document.getElementById('totalProfit').style.color = totalProfit >= 0 ? '#dc2626' : '#059669';
+            document.getElementById('portfolioSummary').style.display = 'block';
+        }
+        
+        function clearPositionForm() {
+            document.getElementById('portfolioCode').value = '';
+            document.getElementById('portfolioName').value = '';
+            document.getElementById('portfolioCost').value = '';
+            document.getElementById('portfolioCount').value = '';
+            document.getElementById('portfolioPrice').value = '';
+        }
+        
+        function selectType(type) {
+            tradeType = type;
+            document.getElementById('typeBuy').classList.toggle('active', type === 'buy');
+            document.getElementById('typeSell').classList.toggle('active', type === 'sell');
+        }
+        
+        function addRecord() {
+            const code = document.getElementById('recordCode').value;
+            const name = document.getElementById('recordName').value;
+            const price = parseFloat(document.getElementById('recordPrice').value);
+            const count = parseInt(document.getElementById('recordCount').value);
+            
+            if (!code || !name || !price || !count) {
+                alert('请填写完整信息');
+                return;
+            }
+            
+            records.unshift({ code, name, price, count, type: tradeType, date: new Date().toLocaleDateString() });
+            localStorage.setItem('stockRecords', JSON.stringify(records));
+            renderRecords();
+            clearRecordForm();
+            showToast('记录已添加');
+        }
+        
+        function deleteRecord(index) {
+            records.splice(index, 1);
+            localStorage.setItem('stockRecords', JSON.stringify(records));
+            renderRecords();
+        }
+        
+        function renderRecords() {
+            document.getElementById('recordCountLabel').textContent = `(${records.length}条)`;
+            
+            if (records.length === 0) {
+                document.getElementById('recordList').innerHTML = '<div style="text-align:center;padding:40px;color:#999;">暂无交易记录</div>';
+                document.getElementById('recordSummary').style.display = 'none';
+                return;
+            }
+            
+            document.getElementById('recordList').innerHTML = records.map((r, i) => `
+                <div class="record-item">
+                    <div class="record-header">
+                        <div>
+                            <span class="record-name" style="color:${r.type === 'buy' ? '#dc2626' : '#059669'}">
+                                ${r.type === 'buy' ? '买入' : '卖出'}
+                            </span>
+                            <span style="margin-left:8px;">${r.name}</span>
+                            <span style="color:#999;font-size:12px;margin-left:8px;">${r.code}</span>
+                        </div>
+                        <button class="btn-delete" onclick="deleteRecord(${i})">删除</button>
+                    </div>
+                    <div class="record-detail">
+                        价格: ¥${r.price} × ${r.count}股 = ¥${formatNumber(r.price * r.count)} | ${r.date}
+                    </div>
+                </div>
+            `).join('');
+            
+            let totalProfit = 0;
+            records.forEach(r => {
+                if (r.type === 'sell') {
+                    totalProfit += r.price * r.count;
+                } else {
+                    totalProfit -= r.price * r.count;
+                }
+            });
+            
+            document.getElementById('totalRecordProfit').textContent = (totalProfit >= 0 ? '+' : '') + '¥' + formatNumber(totalProfit.toFixed(0));
+            document.getElementById('totalRecordProfit').style.color = totalProfit >= 0 ? '#dc2626' : '#059669';
+            document.getElementById('recordSummary').style.display = 'block';
+        }
+        
+        function clearRecordForm() {
+            document.getElementById('recordCode').value = '';
+            document.getElementById('recordName').value = '';
+            document.getElementById('recordPrice').value = '';
+            document.getElementById('recordCount').value = '';
+        }
+        
+        function runValuation() {
+            const price = parseFloat(document.getElementById('valPrice').value);
+            const eps = parseFloat(document.getElementById('valEps').value);
+            const industryPe = parseFloat(document.getElementById('valIndustryPe').value) || 25;
+            const peg = parseFloat(document.getElementById('valPeg').value) || 1;
+            const growth = parseFloat(document.getElementById('valGrowth')?.value) || 20;
+            
+            if (!price || !eps) {
+                alert('请输入股价和每股收益');
+                return;
+            }
+            
+            const currentPe = price / eps;
+            const fairPe = industryPe * peg;
+            const fairPrice = eps * fairPe;
+            const diff = ((price - fairPrice) / fairPrice * 100).toFixed(1);
+            
+            document.getElementById('valCurrentPe').textContent = currentPe.toFixed(1);
+            document.getElementById('valFairPe').textContent = fairPe.toFixed(1);
+            document.getElementById('valFairPrice').textContent = '¥' + fairPrice.toFixed(1);
+            
+            let status, statusColor, advice;
+            if (diff < -20) {
+                status = '低估';
+                statusColor = '#059669';
+                advice = '当前价格低于估值20%以上，安全边际较高，可以考虑买入';
+            } else if (diff < 0) {
+                status = '偏低';
+                statusColor = '#3b82f6';
+                advice = '当前价格略低于估值，可以关注';
+            } else if (diff < 20) {
+                status = '偏高';
+                statusColor = '#f59e0b';
+                advice = '当前价格高于估值，可等待更好的买入时机';
+            } else {
+                status = '高估';
+                statusColor = '#dc2626';
+                advice = '当前价格明显高于估值，建议谨慎';
+            }
+            
+            document.getElementById('valStatus').textContent = status;
+            document.getElementById('valStatus').style.color = statusColor;
+            document.getElementById('valAdvice').textContent = advice;
+            document.getElementById('valuationResult').style.display = 'block';
+            
+            showToast('估值完成');
+        }
+        
+        function formatNumber(num) {
+            return parseFloat(num).toLocaleString('zh-CN');
+        }
+        
+        function showToast(msg) {
+            const indicator = document.getElementById('saveIndicator');
+            indicator.textContent = '✅ ' + msg;
+            indicator.classList.add('show');
+            setTimeout(() => indicator.classList.remove('show'), 2000);
+        }
+        
+        renderPositions();
+        renderRecords();
+    </script>
+</body>
+</html>

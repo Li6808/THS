@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>代课单助手 - 安装 PWA</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .logo {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 24px;
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            color: white;
+            font-weight: bold;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 28px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .feature {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .feature-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        .feature-text {
+            font-size: 13px;
+            color: #555;
+        }
+        .install-btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+        .install-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        .install-btn:active {
+            transform: translateY(0);
+        }
+        .install-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .open-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: #28a745;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .open-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.4);
+        }
+        .steps {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .steps h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .steps ol {
+            padding-left: 20px;
+            color: #555;
+            line-height: 2;
+        }
+        .steps li {
+            margin-bottom: 5px;
+        }
+        .steps strong {
+            color: #667eea;
+        }
+        .warning {
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 10px;
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .hidden {
+            display: none;
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">D</div>
+        <h1>代课单助手</h1>
+        <p class="subtitle">快速填写代课单的工具</p>
+
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">📱</div>
+                <div class="feature-text">添加到主屏幕</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📶</div>
+                <div class="feature-text">离线可用</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🚀</div>
+                <div class="feature-text">原生体验</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🔔</div>
+                <div class="feature-text">推送通知</div>
+            </div>
+        </div>
+
+        <button id="installBtn" class="install-btn" onclick="installPWA()">
+            📲 安装到主屏幕
+        </button>
+
+        <a id="openBtn" class="open-btn" href="https://li6808.github.io/daike/" target="_blank">
+            🚀 立即使用
+        </a>
+
+        <div class="steps">
+            <h2>📱 安装步骤（iOS）</h2>
+            <ol>
+                <li>点击上方<strong>"安装到主屏幕"</strong>按钮</li>
+                <li>在弹出菜单中选择<strong>"添加到主屏幕"</strong></li>
+                <li>点击右上角<strong>"添加"</strong></li>
+                <li>返回主屏幕，点击<strong>"代课单助手"</strong>图标即可</li>
+            </ol>
+        </div>
+
+        <div class="steps">
+            <h2>💻 安装步骤（Android/电脑）</h2>
+            <ol>
+                <li>用 <strong>Chrome</strong> 或 <strong>Edge</strong> 打开此页面</li>
+                <li>点击上方<strong>"安装到主屏幕"</strong>按钮</li>
+                <li>或在地址栏点击<strong>安装图标</strong></li>
+            </ol>
+        </div>
+
+        <div class="warning">
+            <strong>💡 提示</strong>
+            此应用为 PWA（渐进式网页应用），无需应用商店，直接安装在设备上，卸载只需删除图标即可。
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let deferredPrompt;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBtn').style.display = 'block';
+        });
+
+        window.addEventListener('appinstalled', () => {
+            showToast('安装成功！');
+            deferredPrompt = null;
+        });
+
+        async function installPWA() {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+            if (isIOS) {
+                showToast('请点击 Safari 右上角分享按钮 → 添加到主屏幕');
+                return;
+            }
+
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    showToast('正在安装...');
+                }
+                deferredPrompt = null;
+            } else {
+                showToast('请用 Chrome 打开此页面，然后点击地址栏的安装图标');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('SW registered'))
+                    .catch(err => console.log('SW registration failed'));
+            });
+        }
+    </script>
+</body>
+</html>

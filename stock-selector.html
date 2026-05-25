@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能选股器</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#10b981">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .filter-group {
+            margin-bottom: 16px;
+        }
+        .filter-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .filter-value {
+            color: #10b981;
+            font-weight: 500;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e5e7eb;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: pointer;
+        }
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            background: #f3f4f6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .checkbox-item:hover {
+            background: #e5e7eb;
+        }
+        .checkbox-item.active {
+            background: #d1fae5;
+            color: #059669;
+        }
+        .checkbox-item input {
+            display: none;
+        }
+        .checkbox-item .icon {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #d1d5db;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        .checkbox-item.active .icon {
+            background: #10b981;
+            border-color: #10b981;
+            color: white;
+        }
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #666;
+            margin-top: 10px;
+        }
+        .stock-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .stock-item {
+            padding: 16px;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .stock-item:last-child {
+            border-bottom: none;
+        }
+        .stock-info {
+            flex: 1;
+        }
+        .stock-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        .stock-code {
+            font-size: 12px;
+            color: #999;
+        }
+        .stock-data {
+            text-align: right;
+        }
+        .stock-price {
+            font-weight: 600;
+            font-size: 18px;
+            color: #333;
+        }
+        .stock-change {
+            font-size: 13px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .stock-change.up {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .stock-change.down {
+            background: #d1fae5;
+            color: #059669;
+        }
+        .stock-detail {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 11px;
+            color: #666;
+        }
+        .stock-detail span {
+            background: #f9fafb;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .result-count {
+            text-align: center;
+            padding: 16px;
+            color: #666;
+            font-size: 14px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        .tab-bar {
+            display: flex;
+            background: white;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab.active {
+            background: #10b981;
+            color: white;
+        }
+        .disclaimer {
+            background: #fef3c7;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .disclaimer-title {
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .disclaimer-content {
+            font-size: 12px;
+            color: #a16207;
+            line-height: 1.6;
+        }
+        .save-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+        .save-indicator.show {
+            opacity: 1;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .loading {
+            animation: shake 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📈 智能选股器</h1>
+            <p>根据你的标准筛选优质股票</p>
+        </div>
+
+        <div class="disclaimer">
+            <div class="disclaimer-title">⚠️ 免责声明</div>
+            <div class="disclaimer-content">
+                本工具仅供参考学习，不构成任何投资建议。股市有风险，投资需谨慎。请在充分了解风险后理性投资。
+            </div>
+        </div>
+
+        <div class="tab-bar">
+            <div class="tab active" onclick="showTab('filter')">🔍 筛选条件</div>
+            <div class="tab" onclick="showTab('result')">📊 筛选结果</div>
+        </div>
+
+        <div id="filterTab">
+            <div class="card">
+                <div class="card-title">💰 估值指标</div>
+                
+                <div class="filter-group">
+                    <div class="filter-label">
+                        <span>市盈率 (PE)</span>
+                        <span class="filter-value"><span id="peValue">0</span> ~ <span id="peMaxValue">100</span></span>
+                    </div>
+                    <input type="range" id="peMin" min="0" max="100" value="0" oninput="updateFilter()">
+                    <input type="range" id="peMax" min="0" max="100" value="100" oninput="updateFilter()">
+                    <div class="range-labels">
+                        <span>0</span>
+                        <span>50</span>
+                        <span>100+</span>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <div class="filter-label">
+                        <span>市净率 (PB)</span>
+                        <span class="filter-value"><span id="pbValue">0</span> ~ <span id="pbMaxValue">10</span></span>
+                    </div>
+                    <input type="range" id="pbMin" min="0" max="10" step="0.1" value="0" oninput="updateFilter()">
+                    <input type="range" id="pbMax" min="0" max="10" step="0.1" value="10" oninput="updateFilter()">
+                    <div class="range-labels">
+                        <span>0</span>
+                        <span>5</span>
+                        <span>10+</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">💵 价格区间</div>
+                <div class="filter-group">
+                    <div class="filter-label">
+                        <span>股价范围</span>
+                        <span class="filter-value">¥<span id="priceValue">0</span> ~ ¥<span id="priceMaxValue">1000</span></span>
+                    </div>
+                    <input type="range" id="priceMin" min="0" max="1000" step="1" value="0" oninput="updateFilter()">
+                    <input type="range" id="priceMax" min="0" max="1000" step="1" value="1000" oninput="updateFilter()">
+                    <div class="range-labels">
+                        <span>¥0</span>
+                        <span>¥500</span>
+                        <span>¥1000+</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🏢 市值规模</div>
+                <div class="filter-group">
+                    <div class="filter-label">
+                        <span>总市值</span>
+                        <span class="filter-value" id="marketCapValue">全部</span>
+                    </div>
+                    <input type="range" id="marketCap" min="0" max="5" value="0" oninput="updateFilter()">
+                    <div class="range-labels">
+                        <span>全部</span>
+                        <span>大盘</span>
+                        <span>超大盘</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📈 涨跌幅</div>
+                <div class="filter-group">
+                    <div class="filter-label">
+                        <span>今日涨跌幅</span>
+                        <span class="filter-value" id="changeValue">不限</span>
+                    </div>
+                    <input type="range" id="change" min="0" max="10" value="0" oninput="updateFilter()">
+                    <div class="range-labels">
+                        <span>不限</span>
+                        <span>±3%</span>
+                        <span>±5%+</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🏭 行业板块</div>
+                <div class="checkbox-group" id="industryGroup">
+                    <label class="checkbox-item active" onclick="toggleCheckbox(this)">
+                        <input type="checkbox" value="全部" checked>
+                        <span class="icon">✓</span>
+                        <span>全部</span>
+                    </label>
+                    <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                        <input type="checkbox" value="科技">
+                        <span class="icon">✓</span>
+                        <span>科技</span>
+                    </label>
+                    <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                        <input type="checkbox" value="金融">
+                        <span class="icon">✓</span>
+                        <span>金融</span>
+                    </label>
+                    <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                        <input type="checkbox" value="消费">
+                        <span class="icon">✓</span>
+                        <span>消费</span>
+                    </label>
+                    <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                        <input type="checkbox" value="医药">
+                        <span class="icon">✓</span>
+                        <span>医药</span>
+                    </label>
+                    <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                        <input type="checkbox" value="新能源">
+                        <span class="icon">✓</span>
+                        <span>新能源</span>
+                    </label>
+                    <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                        <input type="checkbox" value="地产">
+                        <span class="icon">✓</span>
+                        <span>地产</span>
+                    </label>
+                    <label class="checkbox-item" onclick="toggleCheckbox(this)">
+                        <input type="checkbox" value="工业">
+                        <span class="icon">✓</span>
+                        <span>工业</span>
+                    </label>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="runFilter()">
+                🔍 开始筛选
+            </button>
+            <button class="btn btn-secondary" onclick="resetFilter()">
+                🔄 重置条件
+            </button>
+        </div>
+
+        <div id="resultTab" style="display:none;">
+            <div class="card">
+                <div class="card-title">📊 筛选结果</div>
+                <div class="result-count" id="resultCount">共找到 <strong>0</strong> 只股票</div>
+                <div class="stock-list" id="stockList">
+                    <div class="empty-state">
+                        <div class="icon">📋</div>
+                        <p>点击"开始筛选"查看结果</p>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="showTab('filter')">
+                🔍 修改筛选条件
+            </button>
+        </div>
+    </div>
+
+    <div class="save-indicator" id="saveIndicator">✅ 条件已保存</div>
+
+    <script>
+        const marketCapLabels = ['全部', '小盘(<100亿)', '中盘(100-500亿)', '大盘(500-1000亿)', '超大盘(>1000亿)', '超级权重(>5000亿)'];
+        const changeLabels = ['不限', '±1%', '±2%', '±3%', '±4%', '±5%', '±6%', '±7%', '±8%', '±9%', '±10%+'];
+
+        const sampleStocks = [
+            { code: '600519', name: '贵州茅台', price: 1680.00, change: 2.35, pe: 35.2, pb: 11.5, marketCap: 2100, industry: '消费' },
+            { code: '000858', name: '五粮液', price: 145.60, change: 1.85, pe: 28.5, pb: 6.8, marketCap: 560, industry: '消费' },
+            { code: '600036', name: '招商银行', price: 35.80, change: 0.85, pe: 8.5, pb: 1.2, marketCap: 890, industry: '金融' },
+            { code: '601318', name: '中国平安', price: 48.20, change: -0.65, pe: 9.2, pb: 1.5, marketCap: 880, industry: '金融' },
+            { code: '000001', name: '平安银行', price: 12.35, change: 1.20, pe: 6.5, pb: 0.8, marketCap: 230, industry: '金融' },
+            { code: '300750', name: '宁德时代', price: 205.50, change: 3.85, pe: 45.2, pb: 8.5, marketCap: 950, industry: '新能源' },
+            { code: '600900', name: '长江电力', price: 28.60, change: 0.45, pe: 22.5, pb: 3.2, marketCap: 650, industry: '新能源' },
+            { code: '002594', name: '比亚迪', price: 268.00, change: -1.25, pe: 38.5, pb: 7.2, marketCap: 780, industry: '新能源' },
+            { code: '688981', name: '中芯国际', price: 52.30, change: 4.25, pe: 65.5, pb: 5.8, marketCap: 420, industry: '科技' },
+            { code: '603259', name: '药明康德', price: 85.60, change: 2.15, pe: 42.5, pb: 6.5, marketCap: 350, industry: '医药' },
+            { code: '000538', name: '云南白药', price: 55.80, change: 0.95, pe: 32.5, pb: 4.2, marketCap: 105, industry: '医药' },
+            { code: '600276', name: '恒瑞医药', price: 48.20, change: -0.55, pe: 55.5, pb: 8.8, marketCap: 310, industry: '医药' },
+            { code: '601012', name: '隆基绿能', price: 28.50, change: 1.65, pe: 18.5, pb: 3.5, marketCap: 215, industry: '新能源' },
+            { code: '000002', name: '万科A', price: 8.95, change: -2.15, pe: 8.5, pb: 0.7, marketCap: 105, industry: '地产' },
+            { code: '600048', name: '保利发展', price: 12.35, change: -1.45, pe: 9.5, pb: 0.9, marketCap: 145, industry: '地产' },
+            { code: '600585', name: '海螺水泥', price: 28.80, change: 0.35, pe: 8.5, pb: 1.1, marketCap: 155, industry: '工业' },
+            { code: '601669', name: '中国电建', price: 7.85, change: 2.05, pe: 12.5, pb: 1.2, marketCap: 120, industry: '工业' },
+            { code: '000333', name: '美的集团', price: 62.50, change: 1.15, pe: 15.5, pb: 3.5, marketCap: 440, industry: '消费' },
+            { code: '600887', name: '伊利股份', price: 28.90, change: 0.85, pe: 18.5, pb: 4.2, marketCap: 185, industry: '消费' },
+            { code: '002415', name: '海康威视', price: 35.60, change: 2.65, pe: 28.5, pb: 5.8, marketCap: 335, industry: '科技' },
+            { code: '300760', name: '迈瑞医疗', price: 285.00, change: 1.85, pe: 48.5, pb: 12.5, marketCap: 350, industry: '医药' },
+            { code: '600028', name: '中国石化', price: 5.85, change: 0.35, pe: 8.5, pb: 0.8, marketCap: 680, industry: '工业' },
+            { code: '601857', name: '中国石油', price: 7.25, change: 0.55, pe: 8.5, pb: 0.9, marketCap: 1320, industry: '工业' },
+            { code: '002475', name: '立讯精密', price: 32.50, change: 3.25, pe: 32.5, pb: 6.5, marketCap: 230, industry: '科技' },
+            { code: '300059', name: '东方财富', price: 18.60, change: 2.85, pe: 45.5, pb: 5.8, marketCap: 245, industry: '金融' }
+        ];
+
+        function updateFilter() {
+            const peMin = parseFloat(document.getElementById('peMin').value);
+            const peMax = parseFloat(document.getElementById('peMax').value);
+            document.getElementById('peValue').textContent = peMin;
+            document.getElementById('peMaxValue').textContent = peMax === 100 ? '100+' : peMax;
+
+            const pbMin = parseFloat(document.getElementById('pbMin').value);
+            const pbMax = parseFloat(document.getElementById('pbMax').value);
+            document.getElementById('pbValue').textContent = pbMin.toFixed(1);
+            document.getElementById('pbMaxValue').textContent = pbMax === 10 ? '10+' : pbMax.toFixed(1);
+
+            const priceMin = parseFloat(document.getElementById('priceMin').value);
+            const priceMax = parseFloat(document.getElementById('priceMax').value);
+            document.getElementById('priceValue').textContent = priceMin;
+            document.getElementById('priceMaxValue').textContent = priceMax === 1000 ? '1000+' : priceMax;
+
+            const marketCapIdx = parseInt(document.getElementById('marketCap').value);
+            document.getElementById('marketCapValue').textContent = marketCapLabels[marketCapIdx];
+
+            const changeIdx = parseInt(document.getElementById('change').value);
+            document.getElementById('changeValue').textContent = changeLabels[changeIdx];
+        }
+
+        function toggleCheckbox(el) {
+            const checkbox = el.querySelector('input');
+            const isAllSelected = el.querySelector('span:last-child').textContent === '全部';
+            
+            if (isAllSelected) {
+                document.querySelectorAll('.checkbox-item').forEach(item => {
+                    item.classList.remove('active');
+                    item.querySelector('input').checked = false;
+                });
+                el.classList.add('active');
+                checkbox.checked = true;
+            } else {
+                const allItem = document.querySelector('.checkbox-item:first-child');
+                allItem.classList.remove('active');
+                allItem.querySelector('input').checked = false;
+                
+                const anySelected = document.querySelectorAll('.checkbox-item.active:not(:first-child)').length > 0;
+                if (!anySelected) {
+                    allItem.classList.add('active');
+                    allItem.querySelector('input').checked = true;
+                }
+            }
+            el.classList.toggle('active');
+            checkbox.checked = el.classList.contains('active');
+        }
+
+        function showTab(tab) {
+            document.getElementById('filterTab').style.display = tab === 'filter' ? 'block' : 'none';
+            document.getElementById('resultTab').style.display = tab === 'result' ? 'block' : 'none';
+            document.querySelectorAll('.tab').forEach((t, i) => {
+                t.classList.toggle('active', (i === 0 && tab === 'filter') || (i === 1 && tab === 'result'));
+            });
+        }
+
+        function getSelectedIndustries() {
+            const selected = [];
+            document.querySelectorAll('.checkbox-item.active input').forEach(input => {
+                if (input.value !== '全部') {
+                    selected.push(input.value);
+                }
+            });
+            return selected;
+        }
+
+        function runFilter() {
+            const peMin = parseFloat(document.getElementById('peMin').value);
+            const peMax = parseFloat(document.getElementById('peMax').value);
+            const pbMin = parseFloat(document.getElementById('pbMin').value);
+            const pbMax = parseFloat(document.getElementById('pbMax').value);
+            const priceMin = parseFloat(document.getElementById('priceMin').value);
+            const priceMax = parseFloat(document.getElementById('priceMax').value);
+            const marketCapIdx = parseInt(document.getElementById('marketCap').value);
+            const changeIdx = parseInt(document.getElementById('change').value);
+            const industries = getSelectedIndustries();
+
+            const marketCapRanges = [
+                [0, Infinity],
+                [0, 100],
+                [100, 500],
+                [500, 1000],
+                [1000, 5000],
+                [5000, Infinity]
+            ];
+
+            const changeRanges = [
+                [-Infinity, Infinity],
+                [-1, 1],
+                [-2, 2],
+                [-3, 3],
+                [-4, 4],
+                [-5, 5],
+                [-6, 6],
+                [-7, 7],
+                [-8, 8],
+                [-9, 9],
+                [-10, 10]
+            ];
+
+            const filtered = sampleStocks.filter(stock => {
+                if (stock.pe < peMin || stock.pe > peMax) return false;
+                if (stock.pb < pbMin || stock.pb > pbMax) return false;
+                if (stock.price < priceMin || stock.price > priceMax) return false;
+                
+                const [capMin, capMax] = marketCapRanges[marketCapIdx];
+                if (stock.marketCap < capMin || stock.marketCap > capMax) return false;
+                
+                const [chgMin, chgMax] = changeRanges[changeIdx];
+                if (stock.change < chgMin || stock.change > chgMax) return false;
+                
+                if (industries.length > 0 && !industries.includes(stock.industry)) return false;
+                
+                return true;
+            });
+
+            displayResults(filtered);
+            saveConditions();
+            showTab('result');
+        }
+
+        function displayResults(stocks) {
+            const list = document.getElementById('stockList');
+            const count = document.getElementById('resultCount');
+            
+            count.innerHTML = `共找到 <strong>${stocks.length}</strong> 只股票`;
+            
+            if (stocks.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">🔍</div>
+                        <p>没有找到符合条件的股票</p>
+                        <p style="font-size:12px;margin-top:8px;">试试放宽筛选条件</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = stocks.map(stock => `
+                <div class="stock-item">
+                    <div class="stock-info">
+                        <div class="stock-name">${stock.name}</div>
+                        <div class="stock-code">${stock.code} · ${stock.industry}</div>
+                        <div class="stock-detail">
+                            <span>PE: ${stock.pe}</span>
+                            <span>PB: ${stock.pb}</span>
+                            <span>市值: ${stock.marketCap}亿</span>
+                        </div>
+                    </div>
+                    <div class="stock-data">
+                        <div class="stock-price">¥${stock.price.toFixed(2)}</div>
+                        <span class="stock-change ${stock.change >= 0 ? 'up' : 'down'}">
+                            ${stock.change >= 0 ? '+' : ''}${stock.change.toFixed(2)}%
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveConditions() {
+            const conditions = {
+                peMin: document.getElementById('peMin').value,
+                peMax: document.getElementById('peMax').value,
+                pbMin: document.getElementById('pbMin').value,
+                pbMax: document.getElementById('pbMax').value,
+                priceMin: document.getElementById('priceMin').value,
+                priceMax: document.getElementById('priceMax').value,
+                marketCap: document.getElementById('marketCap').value,
+                change: document.getElementById('change').value
+            };
+            localStorage.setItem('stockFilterConditions', JSON.stringify(conditions));
+            
+            const indicator = document.getElementById('saveIndicator');
+            indicator.classList.add('show');
+            setTimeout(() => indicator.classList.remove('show'), 2000);
+        }
+
+        function loadConditions() {
+            const saved = localStorage.getItem('stockFilterConditions');
+            if (saved) {
+                const conditions = JSON.parse(saved);
+                Object.keys(conditions).forEach(key => {
+                    const el = document.getElementById(key);
+                    if (el) el.value = conditions[key];
+                });
+                updateFilter();
+            }
+        }
+
+        function resetFilter() {
+            document.getElementById('peMin').value = 0;
+            document.getElementById('peMax').value = 100;
+            document.getElementById('pbMin').value = 0;
+            document.getElementById('pbMax').value = 10;
+            document.getElementById('priceMin').value = 0;
+            document.getElementById('priceMax').value = 1000;
+            document.getElementById('marketCap').value = 0;
+            document.getElementById('change').value = 0;
+            
+            document.querySelectorAll('.checkbox-item').forEach((item, i) => {
+                item.classList.toggle('active', i === 0);
+                item.querySelector('input').checked = i === 0;
+            });
+            
+            updateFilter();
+            localStorage.removeItem('stockFilterConditions');
+        }
+
+        loadConditions();
+    </script>
+</body>
+</html>
